@@ -25,24 +25,17 @@ def send(msg):
     client.send(send_length)
     client.send(message)
 
-    print(client.recv(2048).decode(FORMAT))
-
 def mensagens():
     rodar = True
     while rodar:
-        anti = playPosi
-        if (playPosi != [-10,-10]):
-            if (playPosi != anti):
-                send(f"{playPosi[0]}, {playPosi[1]}")
-                anti = playPosi
-        else:
-            send(DISCONNECT_MESSAGE)
-            rodar = False
+        resposta = client.recv(2048).decode(FORMAT)
+        print(resposta)
+        
 
 def Game():
     LARGURA, ALTURA = 400, 300
     FPS = 60
-
+    global playPosi
     pygame.init()
     tela = pygame.display.set_mode((LARGURA, ALTURA), pygame.RESIZABLE)
     pygame.display.set_caption("Tela simples")
@@ -56,18 +49,23 @@ def Game():
     rect.y = ALTURA//2
 
     rodando = True
+
+    anti = [0,0]
     while rodando:
         for evento in pygame.event.get():
             if evento.type == pygame.QUIT:
                 rodando = False
-                playPosi = [-10,-10]
+                send(DISCONNECT_MESSAGE)
                 break
 
         cor_ativa = pygame.Color("dodgerblue2")
         teclas = pygame.key.get_pressed()
         rect.move_ip(teclas[pygame.K_d] - teclas[pygame.K_a],teclas[pygame.K_s] - teclas[pygame.K_w])
         playPosi = [rect.x,rect.y]
-
+        
+        if (playPosi != anti):
+            send(f"{playPosi[0]}, {playPosi[1]}")
+            anti = playPosi
         tela.fill((30, 30, 30))  # Cor de fundo em RGB
         pygame.draw.rect(tela, cor_ativa, rect, 2)
         pygame.display.flip()

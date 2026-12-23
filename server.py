@@ -13,10 +13,13 @@ DISCONNECT_MESSAGE = "DISCONNECTOU"
 server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 server.bind(ADDR)
 
-ListaPosi =[]
+ListaPosi = []
 
 def handle_client(conn, addr):
+    global ListaPosi
+
     print(f"[nova Conexao] {addr} connected")
+    
     id = len(ListaPosi)
     ListaPosi.append([0,0])
     
@@ -29,9 +32,13 @@ def handle_client(conn, addr):
 
             if msg == DISCONNECT_MESSAGE:
                 connectado = False
+                break
 
-            print(f"[{addr}] {msg}")
-            conn.send("msg recived".encode(FORMAT))
+            
+            splitMsg = msg.split(",")
+            ListaPosi[id] = [int(splitMsg[0]),int(splitMsg[1])]
+            print(f"{ListaPosi}")
+            conn.send(f"{ListaPosi}".encode(FORMAT))
 
     conn.close()
 

@@ -13,9 +13,13 @@ DISCONNECT_MESSAGE = "DISCONNECTOU"
 server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 server.bind(ADDR)
 
+ListaPosi =[]
+
 def handle_client(conn, addr):
     print(f"[nova Conexao] {addr} connected")
-
+    id = len(ListaPosi)
+    ListaPosi.append([0,0])
+    
     connectado = True
     while connectado:
         msg_length = conn.recv(HEADER).decode(FORMAT)

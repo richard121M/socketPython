@@ -50,7 +50,7 @@ def handle_client(conn, addr):
             
             x, y = msg.split(",")
             clientes[conn] = [int(x), int(y)]
-            print(f"{clientes}")
+            # print(f"{clientes}")
             enviar_para_todos()
 
     conn.close()
@@ -63,11 +63,33 @@ def ao_fechar(janela):
     server.close()
     janela.destroy()  # Encerra a janela de fato
 
+def verificar_fila(janela, listbox):
+    # roda na thread do Tkinter, a cada 100 ms
+    try:
+        
+        listbox.delete(0, tk.END)
+        for pos in list(clientes.keys()):
+            listbox.insert(tk.END, clientes[pos])
+    except len(list(clientes.keys())) ==0:
+        pass
+    janela.after(100, verificar_fila, janela, listbox)
 
 def tela():
     janela = tk.Tk()
     janela.title("Sevidor")
     janela.geometry("200x400")
+
+    scrollbar = tk.Scrollbar(janela)
+    scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+
+    listbox = tk.Listbox(janela, selectmode=tk.SINGLE, yscrollcommand=scrollbar.set, width=30, height=8)
+    listbox.pack(side=tk.LEFT, fill=tk.BOTH)
+    scrollbar.config(command=listbox.yview)
+
+    # itens = ["Python", "SQL", "Git", "Docker", "Linux", "FastAPI", "Pandas", "Tkinter", "HTML"]
+
+    #tk.Button(janela, text="Adicionar", command= lambda: verificar_fila(janela,listbox)).pack(side=tk.LEFT, padx=5)
+
     texto = tk.Label(
         janela,
         text=f"porta: {SERVER}",
@@ -83,9 +105,11 @@ def tela():
 
     janela.protocol("WM_DELETE_WINDOW",  lambda: ao_fechar(janela))
 
+    
     texto.pack(expand=True)
     texto02.pack(expand=True)
 
+    janela.after(100, verificar_fila, janela, listbox)
     janela.mainloop()
 
 def start():
@@ -100,7 +124,7 @@ def start():
         thread = threading.Thread(target=handle_client, args=(conn, addr), daemon=True)
         thread.start()
         print(f"[Conexao ativa] {threading.active_count() - 1}")
-        print(f"{clientes}")
+        # print(f"{clientes}")
 
 print("iniciando o Sevidor. . .")
 threading.Thread(target=start, daemon=True).start()

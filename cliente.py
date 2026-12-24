@@ -51,7 +51,7 @@ def mensagens():
         if dados is None:
             break
         Playerlista = json.loads(dados.decode(FORMAT))
-        print(Playerlista[0])
+        # print(Playerlista[0])
     print("conexão com o servidor encerrada")
 
         

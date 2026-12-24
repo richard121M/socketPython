@@ -1,6 +1,9 @@
 import socket
 import threading
 import json
+import tkinter as tk
+
+parar = threading.Event()
 
 HEADER = 64
 PORT = 5050
@@ -33,7 +36,7 @@ def handle_client(conn, addr):
     clientes[conn] = [0, 0]
     
     connectado = True
-    while connectado:
+    while connectado and (not parar.is_set()):
         msg_length = conn.recv(HEADER).decode(FORMAT)
         if msg_length:
             msg_length = int(msg_length)
@@ -49,17 +52,56 @@ def handle_client(conn, addr):
             clientes[conn] = [int(x), int(y)]
             print(f"{clientes}")
             enviar_para_todos()
+
     conn.close()
+
+
+
+def ao_fechar(janela):
+    print("Janela fechada pelo usuário!")
+    parar.set()     
+    server.close()
+    janela.destroy()  # Encerra a janela de fato
+
+
+def tela():
+    janela = tk.Tk()
+    janela.title("Sevidor")
+    janela.geometry("200x400")
+    texto = tk.Label(
+        janela,
+        text=f"porta: {SERVER}",
+        font=("Arial", 12),
+        fg="#1f2937",
+    )
+    texto02 = tk.Label(
+        janela,
+        text="Olá, mundo!",
+        font=("Arial", 12),
+        fg="#1f2937",
+    )
+
+    janela.protocol("WM_DELETE_WINDOW",  lambda: ao_fechar(janela))
+
+    texto.pack(expand=True)
+    texto02.pack(expand=True)
+
+    janela.mainloop()
 
 def start():
     server.listen()
     print(f"[listening] Server is listening on {SERVER}")
-    while True:
-        conn, addr = server.accept()
-        thread = threading.Thread(target=handle_client, args=(conn, addr))
+    server.settimeout(1.0)
+    while not parar.is_set():
+        try:
+            conn, addr = server.accept()
+        except socket.timeout:
+            continue
+        thread = threading.Thread(target=handle_client, args=(conn, addr), daemon=True)
         thread.start()
         print(f"[Conexao ativa] {threading.active_count() - 1}")
         print(f"{clientes}")
 
 print("iniciando o Sevidor. . .")
-start()
+threading.Thread(target=start, daemon=True).start()
+tela()

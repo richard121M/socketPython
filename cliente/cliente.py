@@ -62,7 +62,7 @@ def Game():
     global Playerlista
     pygame.init()
     tela = pygame.display.set_mode((LARGURA, ALTURA), pygame.RESIZABLE)
-    pygame.display.set_caption("Tela simples")
+    pygame.display.set_caption("jogo das pulgas")
     relogio = pygame.time.Clock()
 
     player = pygame.Vector2(0,0)

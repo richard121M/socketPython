@@ -1,6 +1,7 @@
 import socket
 import threading
 import pygame
+import json
 
 HEADER = 64
 PORT = 5050
@@ -13,7 +14,21 @@ ADDR = (SERVER, PORT)
 client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 client.connect(ADDR)
 
-playPosi = [0,0]
+Playerlista = [[0,0]]
+
+
+
+def recv_exato(n):
+    """Lê exatamente n bytes do servidor."""
+    dados = b''
+    while len(dados) < n:
+        parte = client.recv(n - len(dados))
+        if not parte:
+            return None  # servidor fechou a conexão
+        dados += parte
+    return dados
+
+
 
 def send(msg):
     message = msg.encode(FORMAT)
@@ -26,16 +41,25 @@ def send(msg):
     client.send(message)
 
 def mensagens():
-    rodar = True
-    while rodar:
-        resposta = client.recv(2048).decode(FORMAT)
-        print(resposta)
+    global Playerlista
+    while True:
+        cabecalho = recv_exato(HEADER)
+        if cabecalho is None:
+            break
+        tamanho = int(cabecalho.decode(FORMAT).strip())
+        dados = recv_exato(tamanho)
+        if dados is None:
+            break
+        Playerlista = json.loads(dados.decode(FORMAT))
+        print(Playerlista[0])
+    print("conexão com o servidor encerrada")
+
         
 
 def Game():
     LARGURA, ALTURA = 400, 300
     FPS = 60
-    global playPosi
+    global Playerlista
     pygame.init()
     tela = pygame.display.set_mode((LARGURA, ALTURA), pygame.RESIZABLE)
     pygame.display.set_caption("Tela simples")
@@ -59,14 +83,18 @@ def Game():
                 break
 
         cor_ativa = pygame.Color("dodgerblue2")
+        cor_outros = pygame.Color(255,0,0,0)
         teclas = pygame.key.get_pressed()
         rect.move_ip(teclas[pygame.K_d] - teclas[pygame.K_a],teclas[pygame.K_s] - teclas[pygame.K_w])
         playPosi = [rect.x,rect.y]
-        
+             
         if (playPosi != anti):
             send(f"{playPosi[0]}, {playPosi[1]}")
             anti = playPosi
         tela.fill((30, 30, 30))  # Cor de fundo em RGB
+        for p in Playerlista:
+            ret = pygame.Rect(p[0], p[1], 10, 10)
+            pygame.draw.rect(tela, cor_outros, ret, 2)
         pygame.draw.rect(tela, cor_ativa, rect, 2)
         pygame.display.flip()
         relogio.tick(FPS)

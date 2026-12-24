@@ -1,6 +1,4 @@
-import socket
 import threading
-import json
 import tkinter as tk
 
 from src.online import *

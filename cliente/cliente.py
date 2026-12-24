@@ -3,19 +3,16 @@ import threading
 import pygame
 import json
 
+from src.telas.conectar import *
+
 HEADER = 64
 PORT = 5050
 # pega o ip da maquina
 FORMAT = 'utf-8'
 DISCONNECT_MESSAGE = "DISCONNECTOU"
 
-SERVER = input("digite o ip do sevidor:")
-ADDR = (SERVER, PORT)
-client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-client.connect(ADDR)
 
 Playerlista = [[0,0]]
-
 
 
 def recv_exato(n):
@@ -27,7 +24,6 @@ def recv_exato(n):
             return None  # servidor fechou a conexão
         dados += parte
     return dados
-
 
 
 def send(msg):
@@ -65,6 +61,9 @@ def Game():
     pygame.display.set_caption("jogo das pulgas")
     relogio = pygame.time.Clock()
 
+    base_font = pygame.font.Font(None,32)
+    user_text = 'a'
+
     player = pygame.Vector2(0,0)
 
     rect = pygame.Rect(0, 0, 10, 10)
@@ -96,14 +95,19 @@ def Game():
             ret = pygame.Rect(p[0], p[1], 10, 10)
             pygame.draw.rect(tela, cor_outros, ret, 2)
         pygame.draw.rect(tela, cor_ativa, rect, 2)
+        
         pygame.display.flip()
         relogio.tick(FPS)
     pygame.quit()
 
 
+SERVER = Escrever() 
+ADDR = (SERVER, PORT)
+
+client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+client.connect(ADDR)
 threadSoc = threading.Thread(target=mensagens)
 threadSoc.start()
-threadGame = threading.Thread(target=Game)
-threadGame.start()
+Game()
 print("iniprou")
 # send("OI galera")

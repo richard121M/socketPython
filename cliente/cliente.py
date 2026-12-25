@@ -100,14 +100,14 @@ def Game():
         relogio.tick(FPS)
     pygame.quit()
 
+SERVER : str = Escrever() 
+if (len(SERVER) > 9):
+    ADDR = (SERVER, PORT)
 
-SERVER = Escrever() 
-ADDR = (SERVER, PORT)
-
-client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-client.connect(ADDR)
-threadSoc = threading.Thread(target=mensagens)
-threadSoc.start()
-Game()
-print("iniprou")
+    client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    client.connect(ADDR)
+    threadSoc = threading.Thread(target=mensagens)
+    threadSoc.start()
+    Game()
+print("Terminou o jogo")
 # send("OI galera")

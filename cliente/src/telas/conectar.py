@@ -11,7 +11,6 @@ def Escrever():
     base_font = pygame.font.Font(None,32)
     user_text = ''
 
-
     rodando = True
 
 
@@ -23,12 +22,13 @@ def Escrever():
             if evento.type == pygame.KEYDOWN:
                 if evento.key == pygame.K_BACKSPACE:
                     user_text = user_text[:-1]
-                elif len(user_text) < 15:
-                    if evento.key == pygame.K_KP_ENTER or evento.key == pygame.K_RETURN:
-                        rodando = False
-                        return user_text
-                    else:
-                        user_text += evento.unicode
+                elif evento.key == pygame.K_KP_ENTER or evento.key == pygame.K_RETURN:
+                    rodando = False
+                    return user_text
+                elif len(user_text) < 15 and (evento.unicode.isdigit() or evento.unicode == "."):
+                    user_text += evento.unicode
+                else:
+                    print("só pode digitar numros")
                     
         tela.fill((30, 30, 30))  # Cor de fundo em RGB
         text_surface = base_font.render(user_text,True,(255,255,255))
